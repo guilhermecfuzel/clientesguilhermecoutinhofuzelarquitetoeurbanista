@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Vídeo do Cliente</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: #000;
+    }
+
+    #wrap {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Vídeo em “tela cheia” responsiva */
+    video {
+      width: 100vw;
+      height: 100vh;
+      object-fit: contain; /* use "cover" se quiser cortar um pouco nas bordas */
+      background: #000;
+    }
+
+    /* Tela inicial por cima pedindo o clique */
+    #overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.6);
+      color: #fff;
+      font-family: system-ui, Arial, sans-serif;
+      font-size: 20px;
+      text-align: center;
+      padding: 20px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div id="wrap">
+    <!-- Troque "video.mp4" pelo nome do seu arquivo -->
+    <video id="vid" src="video.mp4"></video>
+
+    <div id="overlay">
+      Clique para assistir ao vídeo completo
+    </div>
+  </div>
+
+  <script>
+    const v = document.getElementById('vid');
+    const overlay = document.getElementById('overlay');
+
+    // Bloqueia teclas que poderiam interferir na reprodução
+    document.addEventListener('keydown', (e) => {
+      if ([' ', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown'].includes(e.key)) {
+        e.preventDefault();
+      }
+    });
+
+    // Impede menu de contexto (botão direito)
+    v.addEventListener('contextmenu', (e) => e.preventDefault());
+
+    // Primeiro clique: começa o vídeo com som e some com o overlay
+    overlay.addEventListener('click', async () => {
+      try {
+        v.currentTime = 0;      // garante início
+        v.muted = false;        // garante áudio ligado
+        await v.play();         // alguns navegadores exigem interação (o clique) pra tocar com som
+        overlay.style.display = 'none';
+      } catch (err) {
+        console.log('Erro ao iniciar o vídeo:', err);
+      }
+    });
+  </script>
+</body>
+</html>
